@@ -36,7 +36,7 @@ pub struct ExecutionOptions {
 
 impl ExecutionOptions {
     #[must_use] pub fn from_args() -> Self {
-        ExecutionOptions::parse()
+        Self::parse()
     }
 }
 
@@ -57,7 +57,7 @@ impl Scope {
         let parts: Vec<&str> = value.split('-').collect();
         let parse = || {
             Some(match parts.as_slice() {
-                [year, day, part, example] => Scope::Example {
+                [year, day, part, example] => Self::Example {
                     puzzle: Puzzle {
                         year: year.parse().ok()?,
                         day: day.parse().ok()?,
@@ -65,17 +65,17 @@ impl Scope {
                     },
                     number: example.parse().ok()?
                 },
-                [year, day, part] => Scope::Puzzle(Puzzle {
+                [year, day, part] => Self::Puzzle(Puzzle {
                     year: year.parse().ok()?,
                     day: day.parse().ok()?,
                     part: part.parse().ok()?,
                 }),
-                [year, day] => Scope::Day(Day {
+                [year, day] => Self::Day(Day {
                     year: year.parse().ok()?,
                     day: day.parse().ok()?
                 }),
-                [] | ["all"] => Scope::All,
-                [year] => Scope::Year(year.parse().ok()?),
+                [] | ["all"] => Self::All,
+                [year] => Self::Year(year.parse().ok()?),
                 _ => return None
             })
         };
@@ -87,11 +87,11 @@ impl Scope {
 impl Display for Scope {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match *self {
-            Scope::All => write!(f, "all"),
-            Scope::Year(year) => write!(f, "{year:0>4}"),
-            Scope::Day(Day { year, day }) => write!(f, "{year:0>4}-{day:0>2}"),
-            Scope::Puzzle(Puzzle { year, day, part }) => write!(f, "{year:0>4}-{day:0>2}-{part}"),
-            Scope::Example { puzzle: Puzzle { year, day, part }, number } => {
+            Self::All => write!(f, "all"),
+            Self::Year(year) => write!(f, "{year:0>4}"),
+            Self::Day(Day { year, day }) => write!(f, "{year:0>4}-{day:0>2}"),
+            Self::Puzzle(Puzzle { year, day, part }) => write!(f, "{year:0>4}-{day:0>2}-{part}"),
+            Self::Example { puzzle: Puzzle { year, day, part }, number } => {
                 write!(f, "{year:0>4}-{day:0>2}-{part}-{number}")
             }
         }

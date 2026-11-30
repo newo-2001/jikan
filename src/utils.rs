@@ -12,7 +12,7 @@ pub fn format_duration(duration: &Duration) -> ColoredString {
         .color(speed_color(duration)).bold()
 }
 
-fn speed_color(duration: &Duration) -> Color {
+const fn speed_color(duration: &Duration) -> Color {
     if duration.as_secs() >= 10 { Color::BrightRed } // > 10s
     else if duration.as_secs() >= 1 { Color::TrueColor { r: 255, g: 153, b: 23 } } // 1-10s
     else if duration.as_millis() >= 100 { Color::BrightYellow } // 100-1000ms

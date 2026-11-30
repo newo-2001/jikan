@@ -1,6 +1,7 @@
-use std::error::Error;
+use std::{error::Error, ops::Deref};
 
 use serde::Deserialize;
+use serde_aux::prelude::*;
 
 use crate::{puzzles::{Day, Scenario}, solving::{ResolutionError, ScenarioData}};
 
@@ -9,22 +10,35 @@ pub struct DayManifest {
     #[serde(default)]
     pub parts: Vec<PuzzleManifest>,
     #[serde(default)]
-    pub input: Option<String>
+    pub input: Option<ManifestValue>
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct PuzzleManifest {
     #[serde(default)]
     pub examples: Vec<Example>,
-    #[serde(default)]
-    pub input: Option<String>,
-    pub solution: Option<String>,
+    #[serde(default, flatten)]
+    pub input: Option<ManifestValue>,
+    pub solution: Option<ManifestValue>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Example {
-    pub input: String,
-    pub solution: Option<String>
+    pub input: ManifestValue,
+    pub solution: Option<ManifestValue>
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ManifestValue(
+    #[serde(deserialize_with = "deserialize_string_from_number")] pub String
+);
+
+impl Deref for ManifestValue {
+    type Target = String;
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
 impl DayManifest {
@@ -42,12 +56,12 @@ impl DayManifest {
                     .or(self.input.as_deref())
                     .ok_or(ResolutionError::Input)?;
             
-                Ok(ScenarioData { solution: part.solution.as_deref(), input })
+                Ok(ScenarioData { solution: part.solution.as_deref().map(String::as_str), input })
             },
             Scenario::Example { number, .. } => {
                 let example = &part.examples[number - 1];
                 Ok(ScenarioData {
-                    solution: example.solution.as_deref(),
+                    solution: example.solution.as_deref().map(String::as_str),
                     input: &example.input
                 })
             }

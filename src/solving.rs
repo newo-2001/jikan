@@ -5,13 +5,13 @@ use thiserror::Error;
 
 use crate::{puzzles::Scenario, utils, DayManifest, ExecutionOptions, Puzzle};
 
-pub (crate) struct ScenarioData<'a> {
+pub struct ScenarioData<'a> {
     pub (crate) input: &'a str,
     pub (crate) solution: Option<&'a str>
 }
 
 #[derive(Debug, Error)]
-pub (crate) enum Error<'a> {
+pub enum Error<'a> {
     #[error("Solver produced an incorrect answer, expected: `{expected}` got `{actual}`")]
     IncorrectAnswer {
         expected: &'a str,
@@ -22,7 +22,7 @@ pub (crate) enum Error<'a> {
 }
 
 #[derive(Debug, Error)]
-pub (crate) enum ResolutionError {
+pub enum ResolutionError {
     #[error("Failed to resolve solver")]
     Solver,
     #[error("No input found for puzzle in data manifest")]
@@ -32,19 +32,19 @@ pub (crate) enum ResolutionError {
 }
 
 #[derive(Clone, Copy, Hash, PartialEq, Eq)]
-pub (crate) enum Status {
+pub enum Status {
     Success,
     Failure,
     Skipped
 }
 
 #[derive(Debug, Clone, Hash, PartialEq, Eq)]
-pub (crate) struct Statistics {
+pub struct Statistics {
     pub duration: Duration
 }
 
 #[derive(Debug)]
-pub (crate) enum Result<'a> {
+pub enum Result<'a> {
     Success {
         result: String,
         stats: Statistics,
@@ -57,7 +57,7 @@ pub (crate) enum Result<'a> {
 }
 
 impl Result<'_> {
-    pub fn status(&self) -> Status {
+    pub const fn status(&self) -> Status {
         match *self {
             Self::Success { .. } => Status::Success,
             Self::Failure { .. } => Status::Failure,
@@ -77,7 +77,7 @@ impl Display for Result<'_> {
         let info = match self {
             Self::Success { stats, result } => DisplayInfo {
                 status: "(Success)".bold().bright_green(),
-                output: result.to_string().bright_green(),
+                output: result.clone().bright_green(),
                 duration: Some(stats.duration)
             },
             Self::Failure { stats, error } => DisplayInfo {
@@ -110,10 +110,11 @@ impl Scenario {
         solvers: &HashMap<Puzzle, Solver<E>, H>
     ) -> Result<'a> {
         let puzzle = match self {
-            | Scenario::Example { puzzle, .. }
-            | Scenario::Puzzle(puzzle) => puzzle
+            | Self::Example { puzzle, .. }
+            | Self::Puzzle(puzzle) => puzzle
         };
 
+        #[expect(clippy::manual_let_else)]
         let solver = match solvers.get(&puzzle) {
             None => return Result::Skipped(ResolutionError::Solver),
             Some(solver) => solver
@@ -153,9 +154,10 @@ impl Scenario {
             Ok(result) => result
         };
 
+        #[expect(clippy::manual_let_else)]
         let solution = match data.solution {
+            Some(solution) => solution,
             None => return Result::Skipped(ResolutionError::Solution),
-            Some(solution) => solution
         };
 
         let (result, stats) = match self.run(manifest, solvers) {

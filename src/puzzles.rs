@@ -13,12 +13,12 @@ pub struct Puzzle {
 
 impl From<Puzzle> for Day {
     fn from(value: Puzzle) -> Self {
-        Day { year: value.year, day: value.day }
+        Self { year: value.year, day: value.day }
     }
 }
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Hash)]
-pub (crate) enum Scenario {
+pub enum Scenario {
     Puzzle(Puzzle),
     Example {
         puzzle: Puzzle,
@@ -64,7 +64,7 @@ impl TryFrom<String> for Day {
     }
 }
 
-pub (crate) fn scenarios_for_puzzle(puzzle: Puzzle, manifest: &PuzzleManifest, include_examples: bool) -> impl Iterator<Item=Scenario> {
+pub fn scenarios_for_puzzle(puzzle: Puzzle, manifest: &PuzzleManifest, include_examples: bool) -> impl Iterator<Item=Scenario> {
     let examples = if include_examples {
         (1..=manifest.examples.len())
             .map(move |number| Scenario::Example { puzzle, number })
@@ -80,8 +80,8 @@ impl Scope {
             Self::All => true,
             Self::Year(year) => day.year == year,
             Self::Day(day_scope) => day_scope == day,
-            Self::Puzzle(Puzzle { day: scope_day, year, .. }) => day.day == scope_day && year == day.year,
-            Self::Example { puzzle: Puzzle { day: scope_day, year, .. }, .. } => day.day == scope_day && year == day.year,
+            Self::Puzzle(Puzzle { day: scope_day, year, .. })
+            | Self::Example { puzzle: Puzzle { day: scope_day, year, .. }, .. } => day.day == scope_day && year == day.year,
         }
     }
 
@@ -90,8 +90,8 @@ impl Scope {
             Self::All => true,
             Self::Year(year) => year == puzzle.year,
             Self::Day(day) => puzzle.day == day.day && puzzle.year == day.year,
-            Self::Puzzle(puzzle_scope) => puzzle_scope == puzzle,
-            Self::Example { puzzle: puzzle_scope, .. } => puzzle_scope == puzzle
+            Self::Puzzle(puzzle_scope)
+            | Self::Example { puzzle: puzzle_scope, .. } => puzzle_scope == puzzle,
         }
     }
 }
